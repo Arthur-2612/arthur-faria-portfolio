@@ -14,11 +14,13 @@
     s: '#cf8a58', // sombra da pele
     B: '#20140f', // sobrancelha
     W: '#ffffff',
-    E: '#3a2015', // íris
+    E: '#33190f', // íris
+    e: '#7a4a2c', // brilho da íris
+    R: '#df9670', // bochecha
     T: '#ffffff', // dentes
     M: '#7c2f2b', // boca
     L: '#d4766a', // lábio
-    b: '#b98660', // barba por fazer
+    b: '#d39a69', // sombra leve do queixo
     P: '#1c1c24', // polo
     p: '#3b3b49', // gola, punho e vista da polo
     J: '#33568f', // jeans
@@ -32,64 +34,64 @@
 
   // Cabeça de frente, 21 x 22
   const HEAD = [
-    '.......KKKKKKKKK.....',
-    '.....KKHHHHHHHHHKK...',
-    '...KKHHHHhhhhHHHHHK..',
-    '..KHHHHhhHHHHhhhHHHK.',
-    '.KHHHhhHHHHHHHHhhHHK.',
-    '.KHHhHHHhhhhHHHHHhHK.',
-    '.KHHHHhhSSSShhHHHHHK.',
-    '.KHHHSSSSSSSSSShHHHK.',
-    '.KfHSSSSSSSSSSSSSHfK.',
-    '.KfSSBBBSSSSSBBBSSfK.',
-    'KKfBBBBBSSSSSBBBBBfKK',
+    '.......KKKKKKK.......',
+    '.....KKHHHHHHHKK.....',
+    '...KKHHHhhhHHHHHKK...',
+    '..KHHHhhHHHhhhHHHHK..',
+    '..KHhhHHHHHHHHhhHHK..',
+    '.KHHhHHhhhhHHHHHhHHK.',
+    '.KHHHHhSSSSShhHHHHHK.',
+    '.KHHHSSSSSSSSSSSHHHK.',
+    '.KHHSSSSSSSSSSSSSHHK.',
+    '.KHSSBBBSSSSSBBBSSHK.',
+    'KKHSBBBBSSSSSBBBBSHKK',
     'KSKSWEEWSSSSSWEEWSKSK',
     'KSKSWEEWSSSSSWEEWSKSK',
-    'KsKSSSSSSSSSSSSSSSKsK',
-    '.KKSSSSSsSSSsSSSSSKK.',
-    '..KSSSSSsssssSSSSSK..',
-    '..KSSMSSbbbbbSSMSSK..',
-    '..KbSMTTTTTTTTTMSbK..',
-    '..KbbSMTTTTTTTMSbbK..',
-    '...KbbSSLLLLLSSbbK...',
-    '....KKbbbbbbbbbKK....',
-    '......KKKKKKKKK......'
+    'KsKSWeeWSSSSSWeeWSKsK',
+    '.KKSSSSSSsssSSSSSSKK.',
+    '..KSRRSSSSSSSSSRRSK..',
+    '..KSSSMTTTTTTTMSSSK..',
+    '...KSSSMTTTTTMSSSK...',
+    '...KbSSSMLLLMSSSbK...',
+    '....KbbSSSSSSSbbK....',
+    '.....KKbbbbbbbKK.....',
+    '.......KKKKKKK.......'
   ];
-  const EYES = (l, r = l) => ({ 11: `KSKS${l}SSSSS${r}SKSK`, 12: `KSKS${l}SSSSS${r}SKSK` });
-  const BLINK = { 11: 'KSKSSSSSSSSSSSSSSSKSK', 12: 'KSKSKKKKSSSSSKKKKSKSK' };
-  const LOOK_L = EYES('EEWW'), LOOK_R = EYES('WWEE');
-  const DOWN = { 11: 'KSKSWWWWSSSSSWWWWSKSK', 12: 'KSKSWEEWSSSSSWEEWSKSK' };
+  const EYES = (t, b) => ({ 11: `KSKS${t}SSSSS${t}SKSK`, 12: `KSKS${t}SSSSS${t}SKSK`, 13: `KsKS${b}SSSSS${b}SKsK` });
+  const BLINK = { 11: 'KSKSSSSSSSSSSSSSSSKSK', 12: 'KSKSSSSSSSSSSSSSSSKSK', 13: 'KsKSKKKKSSSSSKKKKSKsK' };
+  const LOOK_L = EYES('EEWW', 'eeWW'), LOOK_R = EYES('WWEE', 'WWee');
+  const DOWN = { 11: 'KSKSSSSSSSSSSSSSSSKSK', 12: 'KSKSWWWWSSSSSWWWWSKSK', 13: 'KsKSWEEWSSSSSWEEWSKsK' };
   const OPEN = { // boca aberta (pulo, susto)
     16: '..KSSSMMMMMMMMMSSSK..',
-    17: '..KbSSMTTTTTTTMSSbK..',
-    18: '..KbbSMMMMMMMMMSbbK..',
-    19: '...KbbSMLLLLLMSbbK...'
+    17: '...KSSMTTTTTTTMSSK...',
+    18: '...KbSSMMMMMMMSSbK...',
+    19: '....KbbMLLLLLMbbK....'
   };
 
   // Cabeça em três quartos, virada para a direita, 21 x 22
   const SIDE = [
-    '......KKKKKKKKKK.....',
-    '....KKHHHHHHHHHHKK...',
-    '...KHHHHhhhhHHHHHHK..',
-    '..KHHHhhHHHHhhhHHHHK.',
-    '..KHHhHHHHHHHHHhhHHK.',
-    '..KHHHHHhhhhHHHHHhHK.',
-    '..KHHHHHHHHHSSShhHHK.',
-    '..KHHHHHHSSSSSSSSHHK.',
-    '..KfHHHSSSSSSSSSSSK..',
-    '..KffHfSSSBBBSSSBBK..',
-    '..KffHfSSBBBBSSBBBK..',
-    '..KKSKHSSSWEEWSWEEK..',
-    '..KSSsKSSSWEEWSWEEK..',
-    '..KSsKSSSSSSSSSSSSsK.',
-    '...KKKSSSSSSSSsSSSSK.',
-    '....KSSSSSSSSSsssssK.',
-    '....KbSSSSMSSbbbbMK..',
-    '....KbbSSSMTTTTTTMK..',
-    '....KbbbSSSMTTTTMSK..',
-    '.....KbbbbSSLLLSSK...',
-    '......KKbbbbbbbbK....',
-    '........KKKKKKKK.....'
+    '.......KKKKKKKK......',
+    '.....KKHHHHHHHHKK....',
+    '...KKHHHhhhHHHHHHK...',
+    '..KHHHhhHHHhhhHHHHK..',
+    '..KHhhHHHHHHHHhhHHHK.',
+    '.KHHHHHhhhhHHHHHhHHK.',
+    '.KHHHHHHHHSSSShhHHHK.',
+    '.KHHHHHHSSSSSSSSSHHK.',
+    '.KHHHHSSSSSSSSSSSSK..',
+    '.KHHHHSSSBBBSSSBBSK..',
+    '.KKKHHSSBBBBSSBBBSK..',
+    '.KSSKSSSSWEEWSWEEK...',
+    '.KSsKSSSSWEEWSWEEK...',
+    '..KKSSSSSWeeWSWeeSK..',
+    '...KSSSSSSSSSSSSSssK.',
+    '...KSSRRSSSSSSSSSsK.',
+    '...KSSSSSMTTTTTTMK...',
+    '...KSSSSSSMTTTTMSK...',
+    '....KbSSSSSMLLMSK....',
+    '....KKbbSSSSSSSSK....',
+    '......KKbbbbbbKK.....',
+    '........KKKKKK.......'
   ];
   // Corpos de frente, 25 x 17 (a cabeça entra deslocada 2 colunas)
   const LEGS = [

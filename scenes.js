@@ -247,8 +247,8 @@
     left: 0, right: 1, run: 0, saved: 0, glow: 0, who: null,
     people() {
       if (this.who) return this.who;
-      const ele = { H: '#17120f', h: '#3a2b22', f: '#17120f', B: '#17120f', S: '#a4683f', s: '#7d4a2a', b: '#a4683f', P: '#1f9468', p: '#14694a', J: '#4a4560', j: '#37334a', L: '#8f4a40' };
-      const ela = { H: '#7a3418', h: '#a8512a', f: '#7a3418', B: '#6b2d14', S: '#f3c7a4', s: '#dd9f76', b: '#f3c7a4', P: '#f5d06f', p: '#d9a92e', J: '#33568f', X: '#c74a59', L: '#e0596b' };
+      const ele = { H: '#17120f', h: '#3a2b22', f: '#17120f', B: '#17120f', S: '#a4683f', s: '#7d4a2a', b: '#94592f', e: '#4a2a18', R: '#a85c3c', P: '#1f9468', p: '#14694a', J: '#4a4560', j: '#37334a', L: '#8f4a40' };
+      const ela = { H: '#7a3418', h: '#a8512a', f: '#7a3418', B: '#6b2d14', S: '#f3c7a4', s: '#dd9f76', b: '#e5af88', R: '#f0a08c', P: '#f5d06f', p: '#d9a92e', J: '#33568f', X: '#c74a59', L: '#e0596b' };
       const hair = [[HAIR[0], 7, 12], [HAIR[0], 28, 12]];
       const mk = (c, x) => ({ idle: Sprite.person('idle', c, x), blink: Sprite.person('blink', c, x), air: Sprite.person('air', c, x) });
       return (this.who = [mk(ele, []), mk(ela, hair)]);
