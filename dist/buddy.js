@@ -31,27 +31,39 @@
     H: ['XX....XX', 'XX....XX', 'XX....XX', 'XXXXXXXX', 'XXXXXXXX', 'XX....XX', 'XX....XX', 'XX....XX', 'XX....XX'],
     U: ['XX....XX', 'XX....XX', 'XX....XX', 'XX....XX', 'XX....XX', 'XX....XX', 'XX....XX', 'XXXXXXXX', '.XXXXXX.']
   };
+  // Sobrenome: mesma grade de blocos, traço de um bloco só. Fecha as mesmas 53 colunas.
+  const THIN = {
+    F: ['XXXX', 'X...', 'XXX.', 'X...', 'X...'], A: ['.XX.', 'X..X', 'XXXX', 'X..X', 'X..X'], R: ['XXX.', 'X..X', 'XXX.', 'X.X.', 'X..X'],
+    I: ['X', 'X', 'X', 'X', 'X'], E: ['XXXX', 'X...', 'XXX.', 'X...', 'XXXX'], S: ['.XXX', 'X...', '.XX.', '...X', 'XXX.'],
+    L: ['X...', 'X...', 'X...', 'X...', 'XXXX'], V: ['X...X', 'X...X', 'X...X', '.X.X.', '..X..'], ' ': ['.', '.', '.', '.', '.']
+  };
   const INK = [6, 41, 47], HOT = [[255, 111, 125], [31, 148, 104], [138, 127, 208], [245, 208, 111]];
 
   const sign = {
-    el: document.querySelector('#letreiro'), cells: [], cols: 53, rows: 9, B: 20, awake: true, waves: [],
+    el: document.querySelector('#letreiro'), cells: [], cols: 53, rows: 16, B: 20, awake: true, waves: [],
     init() {
       this.canvas = this.el.querySelector('canvas'); this.g = this.canvas.getContext('2d');
       [...'ARTHUR'].forEach((ch, i) => FONT[ch].forEach((row, y) => [...row].forEach((c, x) => {
         if (c === 'X') this.cells.push({ x: i * 9 + x, y, heat: 0, hot: HOT[(x * 7 + y * 3 + i * 5) % 4] });
       })));
+      let at = 0;
+      [...'FARIA E SILVA'].forEach(ch => {
+        THIN[ch].forEach((row, y) => [...row].forEach((c, x) => { if (c === 'X') this.cells.push({ x: at + x, y: 11 + y, heat: 0, hot: HOT[(at + x * 3 + y) % 4] }); }));
+        at += THIN[ch][0].length + 1;
+      });
       this.press = new Float32Array(this.cols);
       const top = new Set(this.cells.filter(c => c.y === 0).map(c => c.x));
       this.tops = [];
       for (let x = 0; x < this.cols; x++) if (top.has(x)) { const l = this.tops.at(-1); if (l && l[1] === x) l[1] = x + 1; else this.tops.push([x, x + 1]); }
-      new ResizeObserver(() => this.fit()).observe(this.el); this.fit();
+      new ResizeObserver(() => this.fit()).observe(this.el); addEventListener('resize', () => this.fit()); this.fit();
       const wake = () => { this.awake = true; };
       this.el.addEventListener('pointermove', wake); this.el.addEventListener('pointerleave', wake);
       this.el.addEventListener('pointerdown', e => { const r = this.rect(); this.waves.push({ x: (e.clientX - r.left) / this.B, y: (e.clientY - r.top) / this.B, t: 0 }); this.awake = true; Som.toque(300, 620, .12); });
     },
     fit() {
       const w = this.el.clientWidth, d = Math.min(3, devicePixelRatio || 1);
-      this.B = Math.max(5, Math.floor(w / this.cols * d) / d); this.d = d;
+      const full = w / this.cols, room = (innerHeight - (innerHeight > 760 ? (innerWidth < 1240 ? 505 : 470) : 412)) / this.rows; // em tela baixa o letreiro encolhe
+      this.B = Math.max(5, Math.floor((innerWidth > 1000 ? clamp(room, full * .6, full) : full) * d) / d); this.d = d;
       this.pad = this.B; // folga para os blocos afundarem
       this.canvas.width = Math.round((this.cols * this.B) * d); this.canvas.height = Math.round((this.rows * this.B + this.pad) * d);
       this.canvas.style.width = this.canvas.width / d + 'px'; this.canvas.style.height = this.canvas.height / d + 'px';
@@ -80,7 +92,7 @@
         if (c.heat < .01) c.heat = 0; else busy = true;
         const h = c.heat, k = h > .38 ? 1 : 0, inset = Math.round(h * B * .13);
         g.fillStyle = `rgb(${INK.map((v, i) => Math.round(lerp(v, c.hot[i], k))).join()})`;
-        g.fillRect(Math.round(c.x * B) + inset, Math.round((c.y + this.press[c.x] * .8) * B) + inset, Math.round((c.x + 1) * B) - Math.round(c.x * B) - inset * 2, Math.round((c.y + 1) * B) - Math.round(c.y * B) - inset * 2);
+        g.fillRect(Math.round(c.x * B) + inset, Math.round((c.y + (c.y < 9 ? this.press[c.x] * .8 : 0)) * B) + inset, Math.round((c.x + 1) * B) - Math.round(c.x * B) - inset * 2, Math.round((c.y + 1) * B) - Math.round(c.y * B) - inset * 2);
       }
       this.awake = busy;
     }
@@ -256,9 +268,16 @@
       el.style.width = w + 'px'; el.style.height = h + 'px';
       el.style.transform = `translate(${Math.round(cx - w / 2)}px, ${Math.round(fy - Sprite.FOOT * s)}px)`;
       this.avoid(now, cx, fy);
-      const half = say.offsetWidth / 2, bx = clamp(cx, half + 10, innerWidth - half - 10);
-      say.style.transform = `translate(${Math.round(bx - half)}px, ${Math.round(Math.max(6, fy - Sprite.FOOT * s - say.offsetHeight - 10))}px)`;
-      say.style.setProperty('--bico', clamp(cx - bx + half, 16, half * 2 - 16) + 'px');
+      // Balão acima da cabeça; sem espaço ali (topo em tela baixa), vai para o lado.
+      const head = fy - Sprite.FOOT * s, aside = this.zone === 'letras' && !this.carry && head - 86 < 66;
+      say.classList.toggle('lado', aside);
+      say.style.maxWidth = aside ? Math.min(300, innerWidth - cx - 21 * s - 12) + 'px' : '';
+      if (aside) say.style.transform = `translate(${Math.round(cx + 21 * s)}px, ${Math.round(Math.max(66, head))}px)`;
+      else {
+        const half = say.offsetWidth / 2, bx = clamp(cx, half + 10, innerWidth - half - 10);
+        say.style.transform = `translate(${Math.round(bx - half)}px, ${Math.round(Math.max(6, head - say.offsetHeight - 10))}px)`;
+        say.style.setProperty('--bico', clamp(cx - bx + half, 16, half * 2 - 16) + 'px');
+      }
       walked.style.width = (this.zone === 'chao' ? cx : 0) + 'px';
     }
   };
