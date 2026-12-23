@@ -1,17 +1,15 @@
-# Capas dos projetos
+# Direção visual
 
-Imagens decorativas criadas com a ferramenta integrada de geração de imagens, sem usar dados corporativos ou o PDF jurídico. As ilustrações não são capturas dos produtos e não substituem as demonstrações reais. Conversão para WebP para entrega web, preservando a composição.
+**Ideia.** O site é uma fase, e o Arthur anda nela. A barra de navegação é o chão, e a posição do personagem mostra o progresso na página.
 
-- `dist/assets/projects/agents-pixel.webp`: núcleo luminoso e quatro módulos conectados, representando a orquestração de agentes.
-- `dist/assets/projects/pet-pixel.webp`: câmera e garrafas PET em uma esteira, representando visão computacional.
-- `dist/assets/projects/exchange-pixel.webp`: interfaces conectadas pela troca de itens e um banco de dados.
-- `dist/assets/projects/jarvis-pixel.webp`: núcleo holográfico estilo arc-reactor com anéis concêntricos e ondas de frequência, representando o assistente de voz e automação.
+**Personagem.** 21 px de cabeça, contorno preto de 1 px e cores chapadas, como nos jogos de 16 bits. Cabelo escuro ondulado, sobrancelha grossa, barba por fazer, polo preta sem logo, jeans azul e sapatênis preto. Desenhado em código em `sprite.js`.
 
-## Direção dos prompts
+**Logo.** A letra A do letreiro, de sapatos. Ela anda quando o ponteiro passa por cima.
 
-Pixel art isométrica editorial, proporção 3:2, fundo azul marinho, objetos em azul royal e azul gelo, pequenos pontos luminosos ciano, bordas de pixels nítidas, composição central com margem para o recorte responsivo. Sem palavras, números, marcas ou diagramas com texto.
+**Cores.** Névoa `#dedcee`, papel `#f3f2fb`, petróleo `#06292f`, goiaba `#ff6f7d`, menta `#9fdcc4`, manteiga `#f5d06f`, lilás `#b7aee8`.
 
-1. **Agentes:** processador central cristalino sobre plataforma computacional, quatro módulos satélites ligados por fluxos de partículas de dados; sem robôs, cérebros, moedas ou gráficos.
-2. **PET:** esteira de inspeção com três garrafas PET translúcidas, uma sem tampa, câmera e feixe de leitura com enquadramentos de detecção; foco em visão computacional.
-3. **Exchange:** duas janelas de aplicação isométricas trocando livro e componente eletrônico por fluxos direcionais, com blocos de interface e banco de dados conectado; sem carrinhos, moedas ou logotipos.
-4. **JARVIS:** núcleo holográfico arc-reactor com anéis luminosos concêntricos sobre pedestal geométrico minimalista, ondas de frequência de áudio e nós interconectados em perspectiva isométrica; sem robôs, sem cabeças humanas ou texto.
+**Fontes.** Funnel Display nos títulos, Funnel Sans no texto e Jersey 15 só na fala do personagem e nos passos. Licenças em `assets/fonts/`.
+
+**Cantos.** Degraus de pixel (`--degrau` em `styles.css`), a mesma quina dos sprites.
+
+**Cenas dos projetos.** Ilustrações interativas desenhadas em código. Explicam a ideia de cada projeto e não executam os sistemas reais.
