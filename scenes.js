@@ -350,6 +350,72 @@
     }
   };
 
-  const all = { synapse, pet, exchange, jarvis };
+  /* DataMind AI: a planilha entra, o especialista certo trabalha e o painel mostra o resultado */
+  const datamind = {
+    // largura de cada valor na célula; 0 é célula vazia. As linhas 3 e 6 são iguais.
+    rows: [[5, 3, 4, 2, 5, 3], [4, 0, 5, 3, 0, 4], [3, 5, 2, 4, 3, 5], [5, 4, 0, 5, 2, 2], [2, 3, 5, 0, 4, 3], [3, 5, 2, 4, 3, 5]],
+    dots: [[.08, .3], [.14, .42], [.2, .34], [.25, .5], [.31, .44], [.36, .58], [.42, .48], [.47, .62], [.53, .55], [.58, .7], [.64, .6], [.7, .74], [.76, .66], [.83, .8], [.9, .74]],
+    odd: [[.24, .9], [.8, .16]],
+    shown: null, grow: 0,
+    size(w) {
+      const cell = clamp(Math.floor((w * .3 - 4) / 6), 9, 16), pw = cell * 6 + 3, gap = w < 210 ? 8 : 28, cx = Math.round(w / 2);
+      return { cell, pw, cx, sheet: cx - gap - pw, chart: cx + gap, y: 5, ph: 48 };
+    },
+    drawSheet(g, { cell, pw, sheet: x, y, ph }) {
+      box(g, x + 6, y + ph - 1, 4, F - y - ph + 2, C.aco); box(g, x + pw - 10, y + ph - 1, 4, F - y - ph + 2, C.aco);
+      box(g, x, y, pw, ph, C.papel); R(g, x + 1, y + 1, pw - 2, 7, C.lilas);
+      for (let c = 0; c < 6; c++) { R(g, x + 3 + c * cell, y + 3, cell - 4, 3, C.roxo); if (c) R(g, x + 1 + c * cell, y + 8, 1, ph - 9, C.nevoa); }
+      this.rows.forEach((row, r) => {
+        const ry = y + 9 + r * 6, k = this.shown, full = this.grow === 1;
+        if (full && ((k === 'qualidade' && (r === 2 || r === 5)) || (k === 'anomalias' && (r === 0 || r === 3)))) R(g, x + 1, ry, pw - 2, 6, k === 'qualidade' ? C.manteiga : C.goiaba);
+        else if (r) R(g, x + 1, ry - 1, pw - 2, 1, C.nevoa);
+        row.forEach((v, c) => {
+          const cx = x + 2 + c * cell;
+          if (full && k === 'modelos' && c === 5) R(g, cx, ry, cell - 1, 6, C.menta);
+          if (v) R(g, cx + 1, ry + 2, Math.round(v / 5 * (cell - 4)), 2, C.petroleo);
+          else R(g, cx + 1, ry + 1, cell - 4, 4, full && k === 'qualidade' ? C.goiaba : C.nevoa);
+        });
+      });
+    },
+    drawChart(g, { pw, chart: x, y, ph }) {
+      box(g, x + 6, y + ph - 1, 4, F - y - ph + 2, C.aco); box(g, x + pw - 10, y + ph - 1, 4, F - y - ph + 2, C.aco);
+      box(g, x, y, pw, ph, C.aco); R(g, x + 3, y + 3, pw - 6, ph - 6, K); R(g, x + 4, y + 4, pw - 8, ph - 8, '#051c21');
+      const l = x + 9, b = y + ph - 9, iw = pw - 18, ih = ph - 19, k = this.shown, p = 1 - Math.pow(1 - this.grow, 3);
+      for (let i = 1; i < 4; i++) R(g, l, b - Math.round(ih * i / 3), iw, 1, '#0d333b');
+      R(g, l - 1, y + 8, 1, ph - 16, C.aco); R(g, l - 1, b, iw + 2, 1, C.aco);
+      if (k === 'qualidade') { // células vazias por coluna
+        const step = iw / 6;
+        this.rows[0].forEach((_, c) => {
+          const n = this.rows.filter(r => !r[c]).length, h = n ? Math.round(ih * .72 * p) : 2;
+          R(g, l + c * step + 1, b - h, Math.floor(step) - 2, h, n ? C.goiaba : C.menta);
+        });
+      } else if (k === 'modelos') { // linha de base, regressão e floresta
+        const bw = Math.floor(iw / 3) - 4;
+        [[.36, C.aco], [.62, C.lilas], [.84, C.menta]].forEach(([v, c], i) => {
+          const h = Math.round(ih * v * p), bx = l + 2 + i * (bw + 4);
+          R(g, bx, b - h, bw, h, c);
+          if (i === 2 && p > .98) { const m = bx + Math.floor(bw / 2); R(g, m - 4, b - h - 4, 9, 3, C.manteiga); [-4, 0, 4].forEach(d => R(g, m + d, b - h - 6, 1, 2, C.manteiga)); }
+        });
+      } else {
+        const at = ([a, v]) => [Math.round(l + 2 + a * (iw - 5)), Math.round(b - 2 - v * (ih - 3))];
+        this.dots.forEach(d => { const [a, v] = at(d); R(g, a, v, 2, 2, C.menta); });
+        this.odd.forEach(d => {
+          const [a, v] = at(d), on = k === 'anomalias'; R(g, a, v, 2, 2, on ? C.goiaba : C.menta);
+          if (on && p > .6) { R(g, a - 2, v - 3, 6, 1, C.manteiga); R(g, a - 2, v + 4, 6, 1, C.manteiga); R(g, a - 3, v - 2, 1, 6, C.manteiga); R(g, a + 4, v - 2, 1, 6, C.manteiga); }
+        });
+      }
+    },
+    draw(g, w, t) {
+      R(g, 0, 0, w, H, '#0b3a43');
+      for (let i = 0; i < w / 9; i++) { const x = (i * i * 17 + i * 53) % w, y = (i * i * 7 + i * 31) % 61; R(g, x, y + 4, 1, 1, i % 4 ? '#2a6670' : C.menta); }
+      ground(g, w, '#072a31', '#0b3a43');
+      const s = this.size(w);
+      this.drawSheet(g, s); this.drawChart(g, s);
+      // Arthur, na frente da planilha
+      g.drawImage(Sprite.frame(t % 3.6 < .13 ? 'blink' : 'lookR', false, true), s.sheet + Math.round(s.pw * .4) - 20, F - 40);
+    }
+  };
+
+  const all = { synapse, pet, exchange, jarvis, datamind };
   document.querySelectorAll('[data-scene]').forEach(el => new Stage(el, all[el.dataset.scene]));
 })();
