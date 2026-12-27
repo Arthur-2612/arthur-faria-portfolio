@@ -96,12 +96,12 @@
   etapa(0);
 
   /* ---------- Ferramentas x lugares ---------- */
-  const LUGARES = { rp: ['2RP Net', 'Agente para o jurídico do Digio'], syn: ['Synapse', 'Agentes para análise de crédito'], pet: ['Inspeção PET', 'TCC de Mecatrônica'], exc: ['SENAI Exchange', 'Projeto Integrador de ADS'], jar: ['J.A.R.V.I.S.', 'Assistente por voz'], cur: ['Cursos', 'Google Cloud e Hashtag'] };
+  const LUGARES = { rp: ['2RP Net', 'Agente para o jurídico do Digio'], syn: ['Synapse', 'Agentes para análise de crédito'], pet: ['Inspeção PET', 'TCC de Mecatrônica'], exc: ['SENAI Exchange', 'Projeto Integrador de ADS'], dat: ['DataMind AI', 'Agentes para análise de dados'], cur: ['Cursos', 'Google Cloud e Hashtag'] };
   const GRUPOS = [
-    ['Linguagens', { Python: 'rp syn pet jar', Java: 'exc', SQL: 'rp exc', JavaScript: 'exc', 'HTML e CSS': 'exc' }],
-    ['IA e dados', { RAG: 'rp', pgvector: 'rp', 'Google ADK': 'syn', Pandas: 'syn', Pydantic: 'syn', YOLO: 'pet', Roboflow: 'pet', BigQuery: 'cur', n8n: 'cur' }],
-    ['Back-end e bancos', { FastAPI: 'rp', PostgreSQL: 'rp exc', 'Spring Boot': 'exc', 'Spring Data JPA': 'exc', 'APIs REST': 'rp exc' }],
-    ['Infra e automação', { Docker: 'rp exc', Kubernetes: 'rp', 'Google Cloud': 'cur', 'CLP Omron': 'pet', 'Edge TTS': 'jar', Git: 'syn exc jar' }]
+    ['Linguagens', { Python: 'rp syn pet dat', Java: 'exc', SQL: 'rp exc', JavaScript: 'exc', 'HTML e CSS': 'exc' }],
+    ['IA e dados', { RAG: 'rp', pgvector: 'rp', 'Google ADK': 'syn dat', Pandas: 'syn dat', Pydantic: 'syn dat', YOLO: 'pet', Roboflow: 'pet', BigQuery: 'cur', n8n: 'cur' }],
+    ['Back-end e bancos', { FastAPI: 'rp dat', PostgreSQL: 'rp exc dat', 'Spring Boot': 'exc', 'Spring Data JPA': 'exc', 'APIs REST': 'rp exc dat' }],
+    ['Infra e automação', { Docker: 'rp exc dat', Kubernetes: 'rp', 'Google Cloud': 'cur', 'CLP Omron': 'pet', Git: 'syn exc dat' }]
   ];
   const ladoA = $('.mapa-ferramentas'), ladoB = $('.mapa-lugares'), chips = [], places = [];
   let fixo = null;
