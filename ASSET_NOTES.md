@@ -12,4 +12,4 @@
 
 **Cantos.** Degraus de pixel (`--degrau` em `styles.css`), a mesma quina dos sprites.
 
-**Cenas dos projetos.** Ilustrações interativas desenhadas em código. Explicam a ideia de cada projeto e não executam os sistemas reais.
+**Cenas dos projetos.** Ilustrações interativas desenhadas em código. Explicam a ideia de cada projeto e não executam os sistemas reais. Na do DataMind AI, a planilha e os resultados são dados de exemplo.
