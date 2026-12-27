@@ -20,14 +20,6 @@
     R(g, x + 1, y, w - 2, h, K); R(g, x, y + 1, w, h - 2, K);
     R(g, x + 1, y + 1, w - 2, h - 2, c);
   }
-  function ring(g, cx, cy, r, c, skip = 0, phase = 0) {
-    const n = Math.max(12, Math.round(r * 7));
-    for (let i = 0; i < n; i++) {
-      if (skip && ((i / n + phase) * skip) % 1 > .62) continue;
-      const a = i / n * Math.PI * 2;
-      R(g, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1, 1, c);
-    }
-  }
   function ground(g, w, c, line) {
     R(g, 0, F, w, H - F, c); R(g, 0, F, w, 1, K);
     for (let x = 6; x < w; x += 22) R(g, x + (x % 3), F + 6, 5, 1, line);
@@ -295,61 +287,121 @@
     }
   };
 
-  /* JARVIS */
-  const jarvis = {
-    mode: 'ouvindo', until: 0, amp: .25, clap: 0, browser: 0,
-    act(k, st) {
-      if (k === 'palmas') {
-        this.clap = .5;
-        this.mode = this.mode === 'pausado' ? 'ouvindo' : 'pausado';
-        st.say(this.mode === 'pausado' ? 'Escuta pausada. Bata palmas de novo para retomar.' : 'De volta. Pode falar.');
-        return;
+  /* DataMind AI: a planilha entra, o especialista certo trabalha e o painel mostra o resultado */
+  const datamind = {
+    // largura de cada valor na célula; 0 é célula vazia. As linhas 3 e 6 são iguais.
+    rows: [[5, 3, 4, 2, 5, 3], [4, 0, 5, 3, 0, 4], [3, 5, 2, 4, 3, 5], [5, 4, 0, 5, 2, 2], [2, 3, 5, 0, 4, 3], [3, 5, 2, 4, 3, 5]],
+    dots: [[.08, .3], [.14, .42], [.2, .34], [.25, .5], [.31, .44], [.36, .58], [.42, .48], [.47, .62], [.53, .55], [.58, .7], [.64, .6], [.7, .74], [.76, .66], [.83, .8], [.9, .74]],
+    odd: [[.24, .9], [.8, .16]],
+    shown: null, grow: 0,
+    size(w) {
+      const cell = clamp(Math.floor((w * .3 - 4) / 6), 9, 16), pw = cell * 6 + 3, gap = w < 210 ? 8 : 28, cx = Math.round(w / 2);
+      return { cell, pw, cx, sheet: cx - gap - pw, chart: cx + gap, y: 5, ph: 48 };
+    },
+    drawSheet(g, { cell, pw, sheet: x, y, ph }) {
+      box(g, x + 6, y + ph - 1, 4, F - y - ph + 2, C.aco); box(g, x + pw - 10, y + ph - 1, 4, F - y - ph + 2, C.aco);
+      box(g, x, y, pw, ph, C.papel); R(g, x + 1, y + 1, pw - 2, 7, C.lilas);
+      for (let c = 0; c < 6; c++) { R(g, x + 3 + c * cell, y + 3, cell - 4, 3, C.roxo); if (c) R(g, x + 1 + c * cell, y + 8, 1, ph - 9, C.nevoa); }
+      this.rows.forEach((row, r) => {
+        const ry = y + 9 + r * 6, k = this.shown, full = this.grow === 1;
+        if (full && ((k === 'qualidade' && (r === 2 || r === 5)) || (k === 'anomalias' && (r === 0 || r === 3)))) R(g, x + 1, ry, pw - 2, 6, k === 'qualidade' ? C.manteiga : C.goiaba);
+        else if (r) R(g, x + 1, ry - 1, pw - 2, 1, C.nevoa);
+        row.forEach((v, c) => {
+          const cx = x + 2 + c * cell;
+          if (full && k === 'modelos' && c === 5) R(g, cx, ry, cell - 1, 6, C.menta);
+          if (v) R(g, cx + 1, ry + 2, Math.round(v / 5 * (cell - 4)), 2, C.petroleo);
+          else R(g, cx + 1, ry + 1, cell - 4, 4, full && k === 'qualidade' ? C.goiaba : C.nevoa);
+        });
+      });
+    },
+    drawChart(g, { pw, chart: x, y, ph }) {
+      box(g, x + 6, y + ph - 1, 4, F - y - ph + 2, C.aco); box(g, x + pw - 10, y + ph - 1, 4, F - y - ph + 2, C.aco);
+      box(g, x, y, pw, ph, C.aco); R(g, x + 3, y + 3, pw - 6, ph - 6, K); R(g, x + 4, y + 4, pw - 8, ph - 8, '#051c21');
+      const l = x + 9, b = y + ph - 9, iw = pw - 18, ih = ph - 19, k = this.shown, p = 1 - Math.pow(1 - this.grow, 3);
+      for (let i = 1; i < 4; i++) R(g, l, b - Math.round(ih * i / 3), iw, 1, '#0d333b');
+      R(g, l - 1, y + 8, 1, ph - 16, C.aco); R(g, l - 1, b, iw + 2, 1, C.aco);
+      if (k === 'qualidade') { // células vazias por coluna
+        const step = iw / 6;
+        this.rows[0].forEach((_, c) => {
+          const n = this.rows.filter(r => !r[c]).length, h = n ? Math.round(ih * .72 * p) : 2;
+          R(g, l + c * step + 1, b - h, Math.floor(step) - 2, h, n ? C.goiaba : C.menta);
+        });
+      } else if (k === 'modelos') { // linha de base, regressão e floresta
+        const bw = Math.floor(iw / 3) - 4;
+        [[.36, C.aco], [.62, C.lilas], [.84, C.menta]].forEach(([v, c], i) => {
+          const h = Math.round(ih * v * p), bx = l + 2 + i * (bw + 4);
+          R(g, bx, b - h, bw, h, c);
+          if (i === 2 && p > .98) { const m = bx + Math.floor(bw / 2); R(g, m - 4, b - h - 4, 9, 3, C.manteiga); [-4, 0, 4].forEach(d => R(g, m + d, b - h - 6, 1, 2, C.manteiga)); }
+        });
+      } else {
+        const at = ([a, v]) => [Math.round(l + 2 + a * (iw - 5)), Math.round(b - 2 - v * (ih - 3))];
+        this.dots.forEach(d => { const [a, v] = at(d); R(g, a, v, 2, 2, C.menta); });
+        this.odd.forEach(d => {
+          const [a, v] = at(d), on = k === 'anomalias'; R(g, a, v, 2, 2, on ? C.goiaba : C.menta);
+          if (on && p > .6) { R(g, a - 2, v - 3, 6, 1, C.manteiga); R(g, a - 2, v + 4, 6, 1, C.manteiga); R(g, a - 3, v - 2, 1, 6, C.manteiga); R(g, a + 4, v - 2, 1, 6, C.manteiga); }
+        });
       }
-      if (this.mode === 'pausado') { st.say('A escuta está pausada. Bata palmas para retomar.'); return; }
-      this.mode = 'falando'; this.until = st.t + 2.4;
-      if (k === 'horas') {
-        const d = new Date();
-        st.say(`“Agora são ${d.getHours()}h${String(d.getMinutes()).padStart(2, '0')}.”`);
-      } else { this.browser = 2.4; st.say('“Abrindo o navegador.”'); }
+    },
+    team: {
+      qualidade: ['Engenheiro de Dados', C.manteiga, '4 células vazias e 1 linha repetida neste exemplo.'],
+      anomalias: ['Detector de Anomalias', C.goiaba, '2 linhas fora do padrão. Ele aponta o que conferir, sem afirmar que é erro.'],
+      modelos: ['Engenheiro de ML', C.menta, 'neste exemplo, a floresta aleatória superou a linha de base.']
+    },
+    job: null, paper: 0,
+    act(k, st) {
+      if (this.job) return;
+      this.job = { k, t: 0, phase: 'go' }; this.shown = null; this.grow = 0; this.paper = 0;
+      st.say(`O orquestrador chamou o ${this.team[k][0]}.`);
     },
     step(dt, st) {
-      this.clap = Math.max(0, this.clap - dt); this.browser = Math.max(0, this.browser - dt);
-      if (this.mode === 'falando' && st.t > this.until) this.mode = 'ouvindo';
-      const goal = { ouvindo: .28, falando: 1, pausado: 0 }[this.mode];
-      this.amp += (goal - this.amp) * Math.min(1, dt * 7);
+      if (this.shown && this.grow < 1) this.grow = Math.min(1, this.grow + dt * 1.8);
+      if (this.shown && this.paper < 1) this.paper = Math.min(1, this.paper + dt * 1.4);
+      const j = this.job; if (!j) return;
+      j.t += dt;
+      if (j.phase === 'go' && j.t > .9) { j.phase = 'work'; j.t = 0; }
+      else if (j.phase === 'work' && j.t > .8) { j.phase = 'back'; j.t = 0; }
+      else if (j.phase === 'back' && j.t > .8) {
+        this.job = null; this.shown = j.k; window.Som?.toque(780);
+        st.say(`${this.team[j.k][0]}: ${this.team[j.k][2]}`);
+      }
     },
     draw(g, w, t) {
       R(g, 0, 0, w, H, '#0b3a43');
       for (let i = 0; i < w / 9; i++) { const x = (i * i * 17 + i * 53) % w, y = (i * i * 7 + i * 31) % 61; R(g, x, y + 4, 1, 1, i % 4 ? '#2a6670' : C.menta); }
       ground(g, w, '#072a31', '#0b3a43');
-      const cx = Math.round(w / 2), cy = 44, off = this.mode === 'pausado';
-      // onda de voz
-      const mid = cy;
-      for (let x = 4; x < w - 4; x += 4) {
-        const d = Math.abs(x - cx); if (d < 40) continue;
-        const env = clamp(1 - (d - 40) / (w * .42), 0, 1);
-        const h = Math.max(1, Math.round((Math.sin(x * .31 + t * 9) + Math.sin(x * .13 - t * 6) + 2) * 7 * this.amp * env));
-        R(g, x, mid - h, 2, h * 2, off ? '#2a6670' : x % 12 === 0 ? C.goiaba : C.menta);
+      const s = this.size(w);
+      this.drawSheet(g, s); this.drawChart(g, s);
+      // os três especialistas da cena
+      const j = this.job, step = w < 210 ? 21 : 24, spot = {};
+      Object.entries(this.team).forEach(([k, [, tint]], i) => {
+        const x = spot[k] = s.cx + (i - 1) * step, on = j?.k === k, busy = on && j.phase === 'work', bob = busy ? Math.round(Math.sin(j.t * 26)) : 0;
+        box(g, x - 8, F - 13, 16, 13, tint); R(g, x - 2, F - 15, 4, 3, K);
+        box(g, x - 8, F - 27 + bob, 16, 13, C.papel); R(g, x - 6, F - 25 + bob, 12, 8, C.petroleo);
+        const ec = on ? C.manteiga : C.menta, eh = !on && (t + i * 1.3) % 4 < .12 ? 1 : 3;
+        R(g, x - 4, F - 23 + bob, 2, eh, ec); R(g, x + 2, F - 23 + bob, 2, eh, ec);
+        R(g, x, F - 30 + bob, 1, 3, K); R(g, x - 1, F - 32 + bob, 3, 2, on ? C.manteiga : C.aco);
+        if (i === 0) [0, 1].forEach(r => [0, 1, 2].forEach(c => R(g, x - 4 + c * 3, F - 9 + r * 3, 2, 2, r && c === 1 ? C.papel : K)));
+        if (i === 1) { R(g, x - 3, F - 10, 5, 1, K); R(g, x - 3, F - 6, 5, 1, K); R(g, x - 4, F - 9, 1, 3, K); R(g, x + 2, F - 9, 1, 3, K); R(g, x + 3, F - 5, 2, 2, K); }
+        if (i === 2) [3, 5, 7].forEach((h, n) => R(g, x - 4 + n * 3, F - 3 - h, 2, h, K));
+      });
+      // o relatório sai da impressora
+      const px = s.chart + Math.round(s.pw * .62);
+      if (this.paper) {
+        const ph = Math.round(17 * this.paper); box(g, px - 7, F - 13 - ph, 14, ph + 4, C.papel);
+        [0, 1, 2].forEach(i => { if (ph > 6 + i * 4) R(g, px - 4, F - 10 - ph + i * 4, i === 2 ? 5 : 8, 1, i ? K : this.team[this.shown][1]); });
       }
-      // mesa e monitor
-      box(g, cx - 54, F - 12, 108, 6, C.lilas); box(g, cx - 48, F - 7, 6, 8, C.roxo); box(g, cx + 42, F - 7, 6, 8, C.roxo);
-      box(g, cx - 6, F - 20, 12, 9, C.aco); box(g, cx - 14, F - 14, 28, 3, C.aco);
-      box(g, cx - 37, 8, 74, 68, C.aco); R(g, cx - 34, 11, 68, 62, K); R(g, cx - 33, 12, 66, 60, '#051c21');
-      const col = off ? '#2a6670' : C.menta, p = this.amp;
-      ring(g, cx, cy - 2, 26, col, 9, off ? 0 : t * .05); ring(g, cx, cy - 2, 21, off ? col : C.goiaba, 4, off ? 0 : -t * .14);
-      ring(g, cx, cy - 2, 16, col); 
-      const r = Math.round(5 + p * 4 + (off ? 0 : Math.sin(t * 12) * p * 1.6));
-      for (let y = -r; y <= r; y++) { const hw = Math.round(Math.sqrt(r * r - y * y)); R(g, cx - hw, cy - 2 + y, hw * 2 + 1, 1, off ? '#17505a' : y < -r / 3 ? '#e4fbf2' : C.menta); }
-      if (this.browser) {
-        const k = Math.min(1, (2.4 - this.browser) * 6, this.browser * 6), bw = Math.round(52 * k), bh = Math.round(38 * k);
-        if (bw > 6) { box(g, cx - bw / 2, cy - bh / 2, bw, bh, C.papel); R(g, cx - bw / 2 + 1, cy - bh / 2 + 1, bw - 2, 6, C.manteiga); if (k === 1) { R(g, cx - 22, cy - 16, 3, 2, K); R(g, cx - 18, cy - 7, 36, 4, C.nevoa); R(g, cx - 18, cy + 1, 24, 2, C.lilas); R(g, cx - 18, cy + 6, 30, 2, C.lilas); } }
+      box(g, px - 12, F - 13, 24, 13, C.lilas); R(g, px - 9, F - 11, 18, 2, K); R(g, px + 6, F - 5, 3, 2, j ? C.manteiga : C.folha);
+      // dados em trânsito: planilha, especialista, painel
+      if (j && j.phase !== 'work') for (let i = 0; i < 4; i++) {
+        const p = clamp(j.t / .6 - i * .16, 0, 1); if (p <= 0 || p >= 1) continue;
+        const go = j.phase === 'go', a = go ? s.sheet + s.pw - 6 : spot[j.k], b = go ? spot[j.k] : s.chart + 8;
+        box(g, lerp(a, b, p) - 2, lerp(go ? 30 : F - 30, go ? F - 30 : 30, p) - Math.sin(p * Math.PI) * 14, 5, 5, go ? C.papel : this.team[j.k][1]);
       }
-      // Arthur ao lado da mesa
-      const ax = Math.max(18, cx - Math.min(96, Math.round(w * .4)));
-      g.drawImage(Sprite.frame(this.clap ? (this.clap % .2 > .1 ? 'air' : 'wave1') : t % 3.6 < .13 ? 'blink' : 'lookR', false, true), ax - 20, F - 40);
+      // Arthur, na frente da planilha
+      g.drawImage(Sprite.frame(j?.phase === 'go' && j.t < .5 ? 'wave1' : t % 3.6 < .13 ? 'blink' : 'lookR', false, true), s.sheet + Math.round(s.pw * .4) - 20, F - 40);
     }
   };
 
-  const all = { synapse, pet, exchange, jarvis };
+  const all = { synapse, pet, exchange, datamind };
   document.querySelectorAll('[data-scene]').forEach(el => new Stage(el, all[el.dataset.scene]));
 })();

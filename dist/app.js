@@ -38,15 +38,15 @@
       ],
       aprendi: ['Uma boa modelagem no começo economiza retrabalho na API.', 'Uma proposta de troca tem estados, e o banco precisa refletir cada um deles.', 'Docker Compose deixa a equipe inteira com o mesmo ambiente.']
     },
-    jarvis: {
-      titulo: 'J.A.R.V.I.S.',
+    datamind: {
+      titulo: 'DataMind AI',
       passos: [
-        ['Ouve', 'O microfone calibra o ruído do ambiente e fica em escuta contínua.'],
-        ['Entende', 'O texto reconhecido é comparado com palavras-chave para descobrir a ação.'],
-        ['Fecha o microfone', 'Um threading.Event bloqueia a escuta enquanto ele fala, para evitar eco.'],
-        ['Age e responde', 'Executa a ação no Windows e responde com voz neural do Edge TTS.']
+        ['Entra a planilha', 'CSV, XLSX, Parquet ou JSON. Cada coluna ganha um perfil logo depois do envio.'],
+        ['O orquestrador planeja', 'Um agente do Google ADK transforma a pergunta em um plano, que só pode usar ferramentas cadastradas.'],
+        ['O Python calcula', 'Pandas, SciPy e scikit-learn executam cada etapa, e dá para acompanhar tudo ao vivo.'],
+        ['Os agentes explicam', 'Cada especialista interpreta o resultado da sua área, e o relatório final sai em PDF.']
       ],
-      aprendi: ['Interface, áudio e automação precisam rodar em threads separadas para nada travar.', 'NumPy resolve bem a detecção de palmas, analisando os picos de amplitude.', 'Ter o teclado como alternativa salva quando o microfone falha.']
+      aprendi: ['Separar quem calcula de quem explica deixa a resposta fácil de conferir.', 'Com um plano por regras como alternativa, a análise roda mesmo sem uma chave de LLM.', 'Salvar cada limpeza como uma nova versão mantém os dados originais intactos.']
     }
   };
   const dlg = $('#detalhe'), corpo = $('#detalhe-corpo');
@@ -96,12 +96,12 @@
   etapa(0);
 
   /* ---------- Ferramentas x lugares ---------- */
-  const LUGARES = { rp: ['2RP Net', 'Agente para o jurídico do Digio'], syn: ['Synapse', 'Agentes para análise de crédito'], pet: ['Inspeção PET', 'TCC de Mecatrônica'], exc: ['SENAI Exchange', 'Projeto Integrador de ADS'], jar: ['J.A.R.V.I.S.', 'Assistente por voz'], cur: ['Cursos', 'Google Cloud e Hashtag'] };
+  const LUGARES = { rp: ['2RP Net', 'Agente para o jurídico do Digio'], syn: ['Synapse', 'Agentes para análise de crédito'], pet: ['Inspeção PET', 'TCC de Mecatrônica'], exc: ['SENAI Exchange', 'Projeto Integrador de ADS'], dat: ['DataMind AI', 'Agentes para análise de dados'], cur: ['Cursos', 'Google Cloud e Hashtag'] };
   const GRUPOS = [
-    ['Linguagens', { Python: 'rp syn pet jar', Java: 'exc', SQL: 'rp exc', JavaScript: 'exc', 'HTML e CSS': 'exc' }],
-    ['IA e dados', { RAG: 'rp', pgvector: 'rp', 'Google ADK': 'syn', Pandas: 'syn', Pydantic: 'syn', YOLO: 'pet', Roboflow: 'pet', BigQuery: 'cur', n8n: 'cur' }],
-    ['Back-end e bancos', { FastAPI: 'rp', PostgreSQL: 'rp exc', 'Spring Boot': 'exc', 'Spring Data JPA': 'exc', 'APIs REST': 'rp exc' }],
-    ['Infra e automação', { Docker: 'rp exc', Kubernetes: 'rp', 'Google Cloud': 'cur', 'CLP Omron': 'pet', 'Edge TTS': 'jar', Git: 'syn exc jar' }]
+    ['Linguagens e front-end', { Python: 'rp syn pet dat', Java: 'exc', SQL: 'rp exc', JavaScript: 'exc', TypeScript: 'dat', 'Next.js': 'dat', 'HTML e CSS': 'exc' }],
+    ['IA e dados', { RAG: 'rp', pgvector: 'rp', 'Google ADK': 'syn dat', Pandas: 'syn dat', Pydantic: 'syn dat', 'scikit-learn': 'dat', YOLO: 'pet', Roboflow: 'pet', BigQuery: 'cur', n8n: 'cur' }],
+    ['Back-end e bancos', { FastAPI: 'rp dat', PostgreSQL: 'rp exc dat', 'Spring Boot': 'exc', 'Spring Data JPA': 'exc', 'APIs REST': 'rp exc dat', Redis: 'dat' }],
+    ['Infra e automação', { Docker: 'rp exc dat', Kubernetes: 'rp', 'Google Cloud': 'cur', 'CLP Omron': 'pet', Git: 'syn exc dat' }]
   ];
   const ladoA = $('.mapa-ferramentas'), ladoB = $('.mapa-lugares'), chips = [], places = [];
   let fixo = null;
