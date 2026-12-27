@@ -38,16 +38,6 @@
       ],
       aprendi: ['Uma boa modelagem no começo economiza retrabalho na API.', 'Uma proposta de troca tem estados, e o banco precisa refletir cada um deles.', 'Docker Compose deixa a equipe inteira com o mesmo ambiente.']
     },
-    jarvis: {
-      titulo: 'J.A.R.V.I.S.',
-      passos: [
-        ['Ouve', 'O microfone calibra o ruído do ambiente e fica em escuta contínua.'],
-        ['Entende', 'O texto reconhecido é comparado com palavras-chave para descobrir a ação.'],
-        ['Fecha o microfone', 'Um threading.Event bloqueia a escuta enquanto ele fala, para evitar eco.'],
-        ['Age e responde', 'Executa a ação no Windows e responde com voz neural do Edge TTS.']
-      ],
-      aprendi: ['Interface, áudio e automação precisam rodar em threads separadas para nada travar.', 'NumPy resolve bem a detecção de palmas, analisando os picos de amplitude.', 'Ter o teclado como alternativa salva quando o microfone falha.']
-    },
     datamind: {
       titulo: 'DataMind AI',
       passos: [
