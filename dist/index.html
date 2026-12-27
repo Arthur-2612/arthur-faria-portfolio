@@ -13,11 +13,11 @@
 <meta property="og:image" content="https://arthur-faria-portfolio.vercel.app/assets/capa.png">
 <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
 <link rel="preload" href="./assets/fonts/funnel-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=11">
-<script src="./sprite.js?v=11" defer></script>
-<script src="./app.js?v=11" defer></script>
-<script src="./buddy.js?v=11" defer></script>
-<script src="./scenes.js?v=11" defer></script>
+<link rel="stylesheet" href="./styles.css?v=12">
+<script src="./sprite.js?v=12" defer></script>
+<script src="./app.js?v=12" defer></script>
+<script src="./buddy.js?v=12" defer></script>
+<script src="./scenes.js?v=12" defer></script>
 </head>
 <body>
 <a class="pular" href="#projetos">Ir para o conteúdo</a>
@@ -105,18 +105,18 @@
   </article>
 
   <article class="projeto">
-    <div class="palco" data-scene="jarvis" data-dark>
-      <div class="tela"><canvas role="img" aria-label="Ilustração em pixel art: Arthur ao lado de um monitor com o núcleo do JARVIS reagindo à voz"></canvas></div>
-      <div class="controles"><div class="grupo"><button class="botao" data-do="palmas" type="button">Bater palmas</button><button class="botao" data-do="horas" type="button">Que horas são?</button><button class="botao" data-do="navegador" type="button">Abrir navegador</button></div><p data-readout aria-live="polite">Ouvindo. Dê um comando.</p></div>
+    <div class="palco" data-scene="datamind" data-dark>
+      <div class="tela"><canvas role="img" aria-label="Ilustração em pixel art: Arthur em frente a uma planilha, três robôs especialistas e um painel que mostra o resultado da análise"></canvas></div>
+      <div class="controles"><div class="grupo" role="group" aria-label="Pedir uma análise"><button class="botao" data-do="qualidade" type="button">Checar qualidade</button><button class="botao" data-do="anomalias" type="button">Achar anomalias</button><button class="botao" data-do="modelos" type="button">Comparar modelos</button></div><p data-readout aria-live="polite">A planilha chegou. O que você quer saber dela?</p></div>
     </div>
     <div class="ficha">
-      <div><h3>J.A.R.V.I.S.</h3><p class="lead">Assistente pessoal para Windows que obedece à voz, ao teclado e a palmas.</p></div>
+      <div><h3>DataMind AI</h3><p class="lead">Você envia uma planilha, pergunta com suas palavras e uma equipe de agentes devolve a análise.</p></div>
       <div class="corpo">
-        <p>Abre aplicativos, pesquisa na web, controla o volume e responde falando. O microfone fecha enquanto ele fala, para não ouvir o próprio eco.</p>
-        <p><strong>Minha parte:</strong> projeto pessoal, do reconhecimento de fala à interface animada.</p>
-        <p class="acoes"><button class="botao forte" data-projeto="jarvis" type="button">Como funciona</button><a class="link" href="https://github.com/Arthur-2612/JARVIS" target="_blank" rel="noopener noreferrer">Código</a></p>
+        <p>Um orquestrador monta o plano e cinco especialistas explicam os resultados. Quem faz as contas é o Python, não o modelo de linguagem, e os números do resumo são conferidos antes de aparecer.</p>
+        <p><strong>Minha parte:</strong> projeto pessoal, da API e dos agentes à interface e à infraestrutura em Docker.</p>
+        <p class="acoes"><button class="botao forte" data-projeto="datamind" type="button">Como funciona</button><a class="link" href="https://github.com/Arthur-2612/Datamind_AI" target="_blank" rel="noopener noreferrer">Código</a></p>
       </div>
-      <dl><div><dt>Onde</dt><dd>Projeto pessoal, código aberto</dd></div><div><dt>Entradas</dt><dd>Voz contínua, texto e detector de palmas</dd></div><div><dt>Feito com</dt><dd>Python, SpeechRecognition, Edge TTS e Tkinter</dd></div></dl>
+      <dl><div><dt>Onde</dt><dd>Projeto pessoal, código no GitHub</dd></div><div><dt>Tamanho</dt><dd>7 agentes e mais de 500 testes automatizados</dd></div><div><dt>Feito com</dt><dd>Python, FastAPI, Google ADK, Next.js e PostgreSQL</dd></div></dl>
     </div>
   </article>
 </section>
