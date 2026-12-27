@@ -47,6 +47,16 @@
         ['Age e responde', 'Executa a ação no Windows e responde com voz neural do Edge TTS.']
       ],
       aprendi: ['Interface, áudio e automação precisam rodar em threads separadas para nada travar.', 'NumPy resolve bem a detecção de palmas, analisando os picos de amplitude.', 'Ter o teclado como alternativa salva quando o microfone falha.']
+    },
+    datamind: {
+      titulo: 'DataMind AI',
+      passos: [
+        ['Entra a planilha', 'CSV, XLSX, Parquet ou JSON. Cada coluna ganha um perfil logo depois do envio.'],
+        ['O orquestrador planeja', 'Um agente do Google ADK transforma a pergunta em um plano, que só pode usar ferramentas cadastradas.'],
+        ['O Python calcula', 'Pandas, SciPy e scikit-learn executam cada etapa, e dá para acompanhar tudo ao vivo.'],
+        ['Os agentes explicam', 'Cada especialista interpreta o resultado da sua área, e o relatório final sai em PDF.']
+      ],
+      aprendi: ['Separar quem calcula de quem explica deixa a resposta fácil de conferir.', 'Com um plano por regras como alternativa, a análise roda mesmo sem uma chave de LLM.', 'Salvar cada limpeza como uma nova versão mantém os dados originais intactos.']
     }
   };
   const dlg = $('#detalhe'), corpo = $('#detalhe-corpo');
