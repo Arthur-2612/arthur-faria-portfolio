@@ -405,14 +405,63 @@
         });
       }
     },
+    team: {
+      qualidade: ['Engenheiro de Dados', C.manteiga, '4 células vazias e 1 linha repetida neste exemplo.'],
+      anomalias: ['Detector de Anomalias', C.goiaba, '2 linhas fora do padrão. Ele aponta o que conferir, sem afirmar que é erro.'],
+      modelos: ['Engenheiro de ML', C.menta, 'neste exemplo, a floresta aleatória superou a linha de base.']
+    },
+    job: null, paper: 0,
+    act(k, st) {
+      if (this.job) return;
+      this.job = { k, t: 0, phase: 'go' }; this.shown = null; this.grow = 0; this.paper = 0;
+      st.say(`O orquestrador chamou o ${this.team[k][0]}.`);
+    },
+    step(dt, st) {
+      if (this.shown && this.grow < 1) this.grow = Math.min(1, this.grow + dt * 1.8);
+      if (this.shown && this.paper < 1) this.paper = Math.min(1, this.paper + dt * 1.4);
+      const j = this.job; if (!j) return;
+      j.t += dt;
+      if (j.phase === 'go' && j.t > .9) { j.phase = 'work'; j.t = 0; }
+      else if (j.phase === 'work' && j.t > .8) { j.phase = 'back'; j.t = 0; }
+      else if (j.phase === 'back' && j.t > .8) {
+        this.job = null; this.shown = j.k; window.Som?.toque(780);
+        st.say(`${this.team[j.k][0]}: ${this.team[j.k][2]}`);
+      }
+    },
     draw(g, w, t) {
       R(g, 0, 0, w, H, '#0b3a43');
       for (let i = 0; i < w / 9; i++) { const x = (i * i * 17 + i * 53) % w, y = (i * i * 7 + i * 31) % 61; R(g, x, y + 4, 1, 1, i % 4 ? '#2a6670' : C.menta); }
       ground(g, w, '#072a31', '#0b3a43');
       const s = this.size(w);
       this.drawSheet(g, s); this.drawChart(g, s);
+      // os três especialistas da cena
+      const j = this.job, step = w < 210 ? 21 : 24, spot = {};
+      Object.entries(this.team).forEach(([k, [, tint]], i) => {
+        const x = spot[k] = s.cx + (i - 1) * step, on = j?.k === k, busy = on && j.phase === 'work', bob = busy ? Math.round(Math.sin(j.t * 26)) : 0;
+        box(g, x - 8, F - 13, 16, 13, tint); R(g, x - 2, F - 15, 4, 3, K);
+        box(g, x - 8, F - 27 + bob, 16, 13, C.papel); R(g, x - 6, F - 25 + bob, 12, 8, C.petroleo);
+        const ec = on ? C.manteiga : C.menta, eh = !on && (t + i * 1.3) % 4 < .12 ? 1 : 3;
+        R(g, x - 4, F - 23 + bob, 2, eh, ec); R(g, x + 2, F - 23 + bob, 2, eh, ec);
+        R(g, x, F - 30 + bob, 1, 3, K); R(g, x - 1, F - 32 + bob, 3, 2, on ? C.manteiga : C.aco);
+        if (i === 0) [0, 1].forEach(r => [0, 1, 2].forEach(c => R(g, x - 4 + c * 3, F - 9 + r * 3, 2, 2, r && c === 1 ? C.papel : K)));
+        if (i === 1) { R(g, x - 3, F - 10, 5, 1, K); R(g, x - 3, F - 6, 5, 1, K); R(g, x - 4, F - 9, 1, 3, K); R(g, x + 2, F - 9, 1, 3, K); R(g, x + 3, F - 5, 2, 2, K); }
+        if (i === 2) [3, 5, 7].forEach((h, n) => R(g, x - 4 + n * 3, F - 3 - h, 2, h, K));
+      });
+      // o relatório sai da impressora
+      const px = s.chart + Math.round(s.pw * .62);
+      if (this.paper) {
+        const ph = Math.round(17 * this.paper); box(g, px - 7, F - 13 - ph, 14, ph + 4, C.papel);
+        [0, 1, 2].forEach(i => { if (ph > 6 + i * 4) R(g, px - 4, F - 10 - ph + i * 4, i === 2 ? 5 : 8, 1, i ? K : this.team[this.shown][1]); });
+      }
+      box(g, px - 12, F - 13, 24, 13, C.lilas); R(g, px - 9, F - 11, 18, 2, K); R(g, px + 6, F - 5, 3, 2, j ? C.manteiga : C.folha);
+      // dados em trânsito: planilha, especialista, painel
+      if (j && j.phase !== 'work') for (let i = 0; i < 4; i++) {
+        const p = clamp(j.t / .6 - i * .16, 0, 1); if (p <= 0 || p >= 1) continue;
+        const go = j.phase === 'go', a = go ? s.sheet + s.pw - 6 : spot[j.k], b = go ? spot[j.k] : s.chart + 8;
+        box(g, lerp(a, b, p) - 2, lerp(go ? 30 : F - 30, go ? F - 30 : 30, p) - Math.sin(p * Math.PI) * 14, 5, 5, go ? C.papel : this.team[j.k][1]);
+      }
       // Arthur, na frente da planilha
-      g.drawImage(Sprite.frame(t % 3.6 < .13 ? 'blink' : 'lookR', false, true), s.sheet + Math.round(s.pw * .4) - 20, F - 40);
+      g.drawImage(Sprite.frame(j?.phase === 'go' && j.t < .5 ? 'wave1' : t % 3.6 < .13 ? 'blink' : 'lookR', false, true), s.sheet + Math.round(s.pw * .4) - 20, F - 40);
     }
   };
 
